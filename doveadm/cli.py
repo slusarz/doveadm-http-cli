@@ -137,6 +137,8 @@ class DoveAdmCli(cmd.Cmd):
             for param in line[1:]:
                 try:
                     param = param.split("=", 1)
+                    if len(param[1]) == 0:
+                        raise ValueError
                     if param[0] not in self.doveadm.commands[line[0]]:
                         print("invalid parameter: %s" % param[0])
                         self.print_command_params(line[0])
@@ -146,8 +148,12 @@ class DoveAdmCli(cmd.Cmd):
                             params[param[0]] = param[1].split(",")
                         else:
                             params[param[0]] = self.read_param_value(param[1])
-                except:
-                    print("Syntax error")
+                except IndexError:
+                    print("Syntax error: parameter has no value: %s" % param[0])
+                    return
+                except ValueError:
+                    print("Syntax error: parameter has empty value: %s" % param[0])
+                    return
 
             if len(params) > 0 or len(line) == 1:
                 if self.debug:
